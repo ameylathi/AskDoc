@@ -1,0 +1,22 @@
+# Web server and API framework
+fastapi
+uvicorn
+python-multipart
+
+# Load environment variables from .env file
+python-dotenv
+
+# RAG framework and text splitting
+langchain
+langchain-community
+langchain-text-splitters
+
+# Gemini LLM and embeddings integration for LangChain
+langchain-google-genai
+
+# Chroma vector database integration for LangChain
+langchain-chroma
+chromadb
+
+# PDF text extraction
+pypdf

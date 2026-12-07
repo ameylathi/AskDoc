@@ -1,0 +1,7 @@
+# Keep secrets and local environment files out of Git
+.env
+.venv/
+__pycache__/
+*.pyc
+data/
+chroma_db/
