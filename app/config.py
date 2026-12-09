@@ -22,6 +22,12 @@ CHUNK_OVERLAP = 200
 # Gemini model used to turn text chunks into numerical vectors (embeddings)
 EMBEDDING_MODEL = "gemini-embedding-001"
 
+# Gemini chat model used to generate answers from retrieved chunks
+LLM_MODEL = "gemini-3.8-flash"
+
+# Number of top matching chunks to retrieve for each question
+TOP_K_CHUNKS = 4
+
 
 def check_api_key():
     """Make sure a real Gemini API key is set before calling the API."""
