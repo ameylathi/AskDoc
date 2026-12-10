@@ -97,7 +97,20 @@ async function handleUpload(event) {
   }
 }
 
-// Handle asking a question when the user submits the chat form
+// Parse one SSE event block ("data: {...}") and return the JSON object, or null
+function parseSseEvent(eventBlock) {
+  for (const line of eventBlock.split("\n")) {
+    if (line.startsWith("data: ")) {
+      const jsonText = line.slice(6).trim();
+      if (jsonText) {
+        return JSON.parse(jsonText);
+      }
+    }
+  }
+  return null;
+}
+
+// Handle asking a question by streaming tokens from POST /ask/stream (SSE)
 async function handleAsk(event) {
   event.preventDefault();
 
@@ -110,30 +123,64 @@ async function handleAsk(event) {
   addMessage("user", question);
   questionInput.value = "";
   const botMessageDiv = addMessage("bot", "Thinking...");
+  const textParagraph = botMessageDiv.querySelector(".message-text");
 
   sendBtn.disabled = true;
   questionInput.disabled = true;
 
   try {
-    const response = await fetch("/ask", {
+    const response = await fetch("/ask/stream", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question }),
     });
-    const data = await response.json();
 
-    const textParagraph = botMessageDiv.querySelector(".message-text");
     if (!response.ok) {
-      textParagraph.textContent = data.detail || "Something went wrong.";
+      const errorData = await response.json();
+      textParagraph.textContent = errorData.detail || "Something went wrong.";
       botMessageDiv.classList.add("error-message");
       return;
     }
 
-    // Replace "Thinking..." with the real answer and attach citation badges
-    textParagraph.textContent = data.answer;
-    appendCitations(botMessageDiv, data.citations);
+    // Read the Server-Sent Events stream chunk by chunk
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = "";
+    let isFirstToken = true;
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) {
+        break;
+      }
+
+      buffer += decoder.decode(value, { stream: true });
+      const eventBlocks = buffer.split("\n\n");
+      // Keep the last incomplete piece in the buffer until more bytes arrive
+      buffer = eventBlocks.pop();
+
+      for (const block of eventBlocks) {
+        const payload = parseSseEvent(block);
+        if (!payload) {
+          continue;
+        }
+
+        if (payload.type === "token") {
+          if (isFirstToken) {
+            textParagraph.textContent = "";
+            isFirstToken = false;
+          }
+          textParagraph.textContent += payload.text;
+          chatBox.scrollTop = chatBox.scrollHeight;
+        } else if (payload.type === "citations") {
+          appendCitations(botMessageDiv, payload.citations);
+        } else if (payload.type === "error") {
+          textParagraph.textContent = payload.detail || "Streaming error.";
+          botMessageDiv.classList.add("error-message");
+        }
+      }
+    }
   } catch (error) {
-    const textParagraph = botMessageDiv.querySelector(".message-text");
     textParagraph.textContent = "Could not reach the server. Is FastAPI running?";
     botMessageDiv.classList.add("error-message");
   } finally {

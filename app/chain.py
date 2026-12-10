@@ -64,30 +64,59 @@ def extract_citations(chunks):
     return citations
 
 
+def prepare_prompt_and_citations(question):
+    """Retrieve matching chunks and build the grounded prompt and citations list."""
+    chunks = retrieve_relevant_chunks(question)
+    if not chunks:
+        return None, []
+
+    context = format_chunks_for_prompt(chunks)
+    prompt = build_prompt(question, context)
+    citations = extract_citations(chunks)
+    return prompt, citations
+
+
 def answer_question(question):
     """Retrieve matching chunks, ask Gemini, and return the answer with citations."""
-    chunks = retrieve_relevant_chunks(question)
-
-    if not chunks:
+    prompt, citations = prepare_prompt_and_citations(question)
+    if prompt is None:
         return {
             "answer": "I could not find any relevant text in the uploaded document.",
             "citations": [],
         }
-
-    context = format_chunks_for_prompt(chunks)
-    prompt = build_prompt(question, context)
 
     llm = get_llm()
     response = llm.invoke(prompt)
 
     # Use .text so we always get a plain string even if Gemini returns content blocks
     answer_text = str(response.text).strip()
-    citations = extract_citations(chunks)
-
     return {
         "answer": answer_text,
         "citations": citations,
     }
+
+
+def stream_answer(question):
+    """Stream answer tokens one by one, then yield the source citations at the end."""
+    prompt, citations = prepare_prompt_and_citations(question)
+    if prompt is None:
+        yield {
+            "type": "token",
+            "text": "I could not find any relevant text in the uploaded document.",
+        }
+        yield {"type": "citations", "citations": []}
+        return
+
+    llm = get_llm()
+
+    # Stream partial chunks from Gemini as they are generated
+    for chunk in llm.stream(prompt):
+        token_text = str(chunk.text)
+        if token_text:
+            yield {"type": "token", "text": token_text}
+
+    # Send citations once the full answer has finished streaming
+    yield {"type": "citations", "citations": citations}
 
 
 # Allow testing the full query pipeline directly from the terminal

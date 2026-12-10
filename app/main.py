@@ -1,13 +1,14 @@
+import json
 from pathlib import Path
 import shutil
 from fastapi import FastAPI, File, HTTPException, UploadFile
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.config import BASE_DIR, DATA_DIR
 from app.ingest import ingest_pdf
-from app.chain import answer_question
+from app.chain import answer_question, stream_answer
 
 # Create the FastAPI application instance
 app = FastAPI(title="Document Q&A Chatbot")
@@ -87,3 +88,34 @@ def ask_question(request: QuestionRequest):
         raise HTTPException(status_code=500, detail=f"Failed to answer question: {error}")
 
     return result
+
+
+def format_sse_event(payload):
+    """Convert a Python dictionary into a Server-Sent Events (SSE) message string."""
+    return f"data: {json.dumps(payload)}\n\n"
+
+
+@app.post("/ask/stream")
+def ask_question_stream(request: QuestionRequest):
+    """Stream the answer token-by-token using Server-Sent Events (SSE)."""
+    clean_question = request.question.strip()
+    if not clean_question:
+        raise HTTPException(status_code=400, detail="Question cannot be empty.")
+
+    def event_generator():
+        try:
+            for event in stream_answer(clean_question):
+                yield format_sse_event(event)
+        except (FileNotFoundError, ValueError) as error:
+            yield format_sse_event({"type": "error", "detail": str(error)})
+        except Exception as error:
+            yield format_sse_event(
+                {"type": "error", "detail": f"Failed to answer question: {error}"}
+            )
+
+    # Return a streaming HTTP response with SSE media type and no caching
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache"},
+    )
