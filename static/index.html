@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Document Q&amp;A Chatbot</title>
+  <!-- Load our custom stylesheet from FastAPI's /static folder -->
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <!-- Top header with app title and short description -->
+    <header class="app-header">
+      <h1>Document Q&amp;A Chatbot</h1>
+      <p>Upload a PDF and ask questions. Answers include file name and page citations.</p>
+    </header>
+
+    <!-- PDF upload section -->
+    <section class="upload-section">
+      <form id="upload-form" class="upload-form">
+        <input type="file" id="pdf-input" accept=".pdf" required />
+        <button type="submit" id="upload-btn">Upload PDF</button>
+      </form>
+      <p id="upload-status" class="upload-status" aria-live="polite"></p>
+    </section>
+
+    <!-- Scrollable chat history area -->
+    <main id="chat-box" class="chat-box">
+      <div class="message bot-message">
+        <p class="message-text">Upload a PDF above, then ask a question about it below.</p>
+      </div>
+    </main>
+
+    <!-- Question input bar at the bottom -->
+    <form id="chat-form" class="chat-form">
+      <input
+        type="text"
+        id="question-input"
+        placeholder="Ask a question about your PDF..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" id="send-btn">Send</button>
+    </form>
+  </div>
+
+  <!-- Load our frontend JavaScript -->
+  <script src="/static/script.js"></script>
+</body>
+</html>

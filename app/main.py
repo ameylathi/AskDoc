@@ -1,14 +1,20 @@
 from pathlib import Path
 import shutil
 from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from app.config import DATA_DIR
+from app.config import BASE_DIR, DATA_DIR
 from app.ingest import ingest_pdf
 from app.chain import answer_question
 
 # Create the FastAPI application instance
 app = FastAPI(title="Document Q&A Chatbot")
+
+# Serve CSS and JavaScript files from doc-qa/static at the /static URL path
+STATIC_DIR = BASE_DIR / "static"
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 
 class QuestionRequest(BaseModel):
@@ -39,8 +45,8 @@ def save_uploaded_pdf(uploaded_file: UploadFile):
 
 @app.get("/")
 def read_root():
-    """Simple health check endpoint to confirm the server is running."""
-    return {"message": "Document Q&A API is running."}
+    """Serve the chat web page when the user visits the root URL."""
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 @app.post("/upload")
