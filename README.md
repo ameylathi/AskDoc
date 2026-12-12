@@ -1,4 +1,4 @@
-# Document Q&A Chatbot (RAG)
+# AskDoc — Document Q&A Chatbot (RAG)
 
 A full-stack **Retrieval-Augmented Generation (RAG)** web app built with **FastAPI**, **LangChain**, **Chroma**, **Hugging Face local embeddings**, **Google Gemini**, and **plain HTML/CSS/JavaScript**.
 
@@ -55,7 +55,7 @@ flowchart TD
 ## Project Structure
 
 ```text
-doc-qa/
+AskDoc/
 ├── app/
 │   ├── main.py          # FastAPI routes (/, /upload, /ask, /ask/stream)
 │   ├── ingest.py        # Load PDF, chunk text, create/cache BGE embeddings, save to Chroma
@@ -84,14 +84,14 @@ doc-qa/
 
 ```powershell
 # Windows (PowerShell)
-cd doc-qa
+cd AskDoc
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
 ```bash
 # macOS / Linux
-cd doc-qa
+cd AskDoc
 python3 -m venv .venv
 source .venv/bin/activate
 ```
@@ -104,7 +104,7 @@ pip install -r requirements.txt
 
 ### 3. Configure your Gemini API key
 
-Create a `.env` file in `doc-qa/` with your key from [Google AI Studio](https://aistudio.google.com/apikey):
+Create a `.env` file in `AskDoc/` with your key from [Google AI Studio](https://aistudio.google.com/apikey):
 
 ```env
 GOOGLE_API_KEY=your_gemini_api_key_here
@@ -113,7 +113,7 @@ GOOGLE_API_KEY=your_gemini_api_key_here
 ### 4. Start the web app
 
 ```bash
-uvicorn app.main:app --reload
+python -m uvicorn app.main:app --reload
 ```
 
 Open **http://127.0.0.1:8000** in your browser.
@@ -124,7 +124,7 @@ Open **http://127.0.0.1:8000** in your browser.
 
 ## CLI Testing & Evaluation
 
-You can test each layer directly from the terminal inside `doc-qa/`:
+You can test each layer directly from the terminal inside `AskDoc/`:
 
 ```bash
 # 1. Verify Gemini API connectivity and speed
@@ -161,8 +161,8 @@ Because this project runs `sentence-transformers` + PyTorch locally (`BAAI/bge-s
 
 ### Deploying on Render / Railway / Fly.io
 
-1. Push the `doc-qa/` repository to GitHub (`.gitignore` already excludes `.env`, `.venv/`, `data/`, `chroma_db/`, and `chroma_db_bge/`).
-2. Create a new **Web Service** pointing to your repo (with `doc-qa` as the root directory if needed).
+1. Push the `AskDoc/` repository to GitHub (`.gitignore` already excludes `.env`, `.venv/`, `data/`, `chroma_db/`, and `chroma_db_bge/`).
+2. Create a new **Web Service** pointing to your repo (with `AskDoc` as the root directory if needed).
 3. **Build command:**
    ```bash
    pip install -r requirements.txt

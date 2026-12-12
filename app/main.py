@@ -11,9 +11,9 @@ from app.ingest import ingest_pdf
 from app.chain import answer_question, stream_answer
 
 # Create the FastAPI application instance
-app = FastAPI(title="Document Q&A Chatbot")
+app = FastAPI(title="AskDoc")
 
-# Serve CSS and JavaScript files from doc-qa/static at the /static URL path
+# Serve CSS and JavaScript files from AskDoc/static at the /static URL path
 STATIC_DIR = BASE_DIR / "static"
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 

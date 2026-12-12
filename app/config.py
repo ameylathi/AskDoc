@@ -2,10 +2,10 @@ from pathlib import Path
 import os
 from dotenv import load_dotenv
 
-# Build the path to the project root folder (doc-qa/)
+# Build the path to the project root folder (AskDoc/)
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-# Load secret keys and environment variables from doc-qa/.env
+# Load secret keys and environment variables from AskDoc/.env
 load_dotenv(BASE_DIR / ".env")
 
 # Folder paths for uploaded PDFs and the local Chroma vector database
@@ -33,5 +33,5 @@ def check_api_key():
     """Make sure a real Gemini API key is set before calling the API."""
     if not GOOGLE_API_KEY or GOOGLE_API_KEY == "your_gemini_api_key_here":
         raise ValueError(
-            "Missing GOOGLE_API_KEY. Open doc-qa/.env and paste your real Gemini API key."
+            "Missing GOOGLE_API_KEY. Open AskDoc/.env and paste your real Gemini API key."
         )
