@@ -2,6 +2,7 @@
 const uploadForm = document.getElementById("upload-form");
 const pdfInput = document.getElementById("pdf-input");
 const uploadBtn = document.getElementById("upload-btn");
+const clearBtn = document.getElementById("clear-btn");
 const uploadStatus = document.getElementById("upload-status");
 
 const chatBox = document.getElementById("chat-box");
@@ -136,14 +137,57 @@ async function handleUpload(event) {
     }
 
     setUploadStatus(
-      `Ready: "${data.file_name}" indexed (${data.chunks_created} chunks).`,
+      `Active PDF: "${data.file_name}" (${data.chunks_created} chunks).`,
       "success"
     );
+    clearBtn.disabled = false;
     pdfInput.value = "";
   } catch (error) {
     setUploadStatus("Could not reach the server. Is FastAPI running?", "error");
   } finally {
     uploadBtn.disabled = false;
+  }
+}
+
+// Check on page load if a PDF is already indexed in Chroma from an earlier session
+async function loadActiveDocument() {
+  try {
+    const response = await fetch("/document");
+    const data = await response.json();
+
+    if (data.file_name && data.chunks_count > 0) {
+      setUploadStatus(
+        `Active PDF: "${data.file_name}" (${data.chunks_count} chunks).`,
+        "success"
+      );
+      clearBtn.disabled = false;
+    } else {
+      setUploadStatus("No PDF loaded. Upload a PDF to ask questions.");
+      clearBtn.disabled = true;
+    }
+  } catch (error) {
+    setUploadStatus("Could not check active PDF.");
+  }
+}
+
+// Clear the currently indexed PDF from Chroma and data/ when Clear PDF is clicked
+async function handleClear() {
+  clearBtn.disabled = true;
+  setUploadStatus("Clearing active PDF...");
+
+  try {
+    const response = await fetch("/document", { method: "DELETE" });
+    if (!response.ok) {
+      setUploadStatus("Failed to clear PDF.", "error");
+      clearBtn.disabled = false;
+      return;
+    }
+
+    pdfInput.value = "";
+    setUploadStatus("Cleared. Upload a PDF to ask questions.");
+  } catch (error) {
+    setUploadStatus("Could not reach the server. Is FastAPI running?", "error");
+    clearBtn.disabled = false;
   }
 }
 
@@ -237,8 +281,10 @@ async function handleAsk(event) {
   }
 }
 
-// Initialize theme on page load and connect event listeners
+// Initialize theme and active PDF status on page load, and connect event listeners
 loadInitialTheme();
+loadActiveDocument();
 themeToggleBtn.addEventListener("click", handleThemeToggle);
+clearBtn.addEventListener("click", handleClear);
 uploadForm.addEventListener("submit", handleUpload);
 chatForm.addEventListener("submit", handleAsk);

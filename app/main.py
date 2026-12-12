@@ -1,12 +1,13 @@
 import json
 from pathlib import Path
 import shutil
+import chromadb
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.responses import FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
-from app.config import BASE_DIR, DATA_DIR
+from app.config import BASE_DIR, CHROMA_DIR, DATA_DIR
 from app.ingest import ingest_pdf
 from app.chain import answer_question, stream_answer
 
@@ -50,11 +51,49 @@ def read_root():
     return FileResponse(STATIC_DIR / "index.html")
 
 
-def remove_old_pdfs(keep_path):
-    """Delete older PDFs from data/ so only the active uploaded file remains."""
+def remove_old_pdfs(keep_path=None):
+    """Delete PDFs from data/ (all of them if keep_path is None, or all except keep_path)."""
+    if not DATA_DIR.exists():
+        return
+
     for existing_file in DATA_DIR.glob("*.pdf"):
-        if existing_file != keep_path:
+        if keep_path is None or existing_file != keep_path:
             existing_file.unlink()
+
+
+@app.get("/document")
+def get_active_document():
+    """Return the currently indexed PDF name and chunk count, if any."""
+    if not Path(CHROMA_DIR).exists():
+        return {"file_name": None, "chunks_count": 0}
+
+    client = chromadb.PersistentClient(path=CHROMA_DIR)
+    collections = client.list_collections()
+    if not collections:
+        return {"file_name": None, "chunks_count": 0}
+
+    collection = collections[0]
+    count = collection.count()
+    if count == 0:
+        return {"file_name": None, "chunks_count": 0}
+
+    # Read the file_name metadata from the first stored chunk
+    sample = collection.get(limit=1, include=["metadatas"])
+    metadatas = sample.get("metadatas") or []
+    file_name = metadatas[0].get("file_name") if metadatas else None
+    return {"file_name": file_name, "chunks_count": count}
+
+
+@app.delete("/document")
+def clear_active_document():
+    """Delete all indexed chunks from Chroma and remove stored PDFs from data/."""
+    if Path(CHROMA_DIR).exists():
+        client = chromadb.PersistentClient(path=CHROMA_DIR)
+        for col in client.list_collections():
+            client.delete_collection(col.name)
+
+    remove_old_pdfs(keep_path=None)
+    return {"message": "Cleared active PDF and vector database."}
 
 
 @app.post("/upload")

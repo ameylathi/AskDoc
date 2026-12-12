@@ -147,6 +147,8 @@ python -m eval.run_eval
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/` | Serves the chat web interface (`static/index.html`) |
+| `GET` | `/document` | Returns the active indexed PDF filename and chunk count |
+| `DELETE` | `/document` | Clears the active PDF from `data/` and Chroma |
 | `POST` | `/upload` | Accepts a `.pdf` file, clears previous vectors, and indexes chunks into Chroma |
 | `POST` | `/ask` | Accepts `{"question": "..."}` and returns `{"answer": "...", "sources": [...]}` |
 | `POST` | `/ask/stream` | Streams SSE events (`token`, `sources`, `error`) for real-time chat responses |

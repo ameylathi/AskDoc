@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AskDoc — Document Q&amp;A Chatbot</title>
-  <!-- Load our custom stylesheet from FastAPI's /static folder (?v=3 prevents stale cache) -->
-  <link rel="stylesheet" href="/static/style.css?v=3" />
+  <!-- Load our custom stylesheet from FastAPI's /static folder (?v=4 prevents stale cache) -->
+  <link rel="stylesheet" href="/static/style.css?v=4" />
 </head>
 <body>
   <div class="app-container">
@@ -23,6 +23,7 @@
       <form id="upload-form" class="upload-form">
         <input type="file" id="pdf-input" accept=".pdf" required />
         <button type="submit" id="upload-btn">Upload PDF</button>
+        <button type="button" id="clear-btn" class="secondary-btn" disabled>Clear PDF</button>
       </form>
       <p id="upload-status" class="upload-status" aria-live="polite"></p>
     </section>
@@ -51,7 +52,7 @@
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
 
-  <!-- Load our frontend JavaScript (?v=3 prevents stale browser cache) -->
-  <script src="/static/script.js?v=3"></script>
+  <!-- Load our frontend JavaScript (?v=4 prevents stale browser cache) -->
+  <script src="/static/script.js?v=4"></script>
 </body>
 </html>

@@ -98,16 +98,24 @@ body {
   color: var(--muted-text);
 }
 
-/* Secondary button style for the dark/light theme toggle */
-.theme-toggle {
+/* Secondary button style for the dark/light theme toggle and Clear PDF */
+.theme-toggle,
+.secondary-btn {
   background-color: var(--card-bg);
   color: var(--text-color);
   border: 1px solid var(--border-color);
   white-space: nowrap;
 }
 
-.theme-toggle:hover:not(:disabled) {
+.theme-toggle:hover:not(:disabled),
+.secondary-btn:hover:not(:disabled) {
   background-color: var(--bg-color);
+}
+
+.secondary-btn:disabled {
+  opacity: 0.5;
+  background-color: var(--card-bg);
+  color: var(--muted-text);
 }
 
 /* Upload bar styling */
