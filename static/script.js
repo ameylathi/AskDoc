@@ -8,6 +8,37 @@ const chatBox = document.getElementById("chat-box");
 const chatForm = document.getElementById("chat-form");
 const questionInput = document.getElementById("question-input");
 const sendBtn = document.getElementById("send-btn");
+const themeToggleBtn = document.getElementById("theme-toggle");
+
+// Apply dark or light mode to the page and update the toggle button label
+function applyTheme(isDark) {
+  document.body.classList.toggle("dark", isDark);
+  themeToggleBtn.textContent = isDark ? "☀️ Light mode" : "🌙 Dark mode";
+}
+
+// Restore saved theme from localStorage, or match system theme on first visit
+function loadInitialTheme() {
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme === "dark") {
+    applyTheme(true);
+    return;
+  }
+  if (savedTheme === "light") {
+    applyTheme(false);
+    return;
+  }
+
+  // No saved choice yet: follow the operating system's dark/light setting
+  const systemPrefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  applyTheme(systemPrefersDark);
+}
+
+// Switch themes when the toggle button is clicked and remember the choice
+function handleThemeToggle() {
+  const isDark = !document.body.classList.contains("dark");
+  applyTheme(isDark);
+  localStorage.setItem("theme", isDark ? "dark" : "light");
+}
 
 // Show an upload status message with optional "success" or "error" styling
 function setUploadStatus(text, statusType = "") {
@@ -206,6 +237,8 @@ async function handleAsk(event) {
   }
 }
 
-// Connect form submissions to their handler functions
+// Initialize theme on page load and connect event listeners
+loadInitialTheme();
+themeToggleBtn.addEventListener("click", handleThemeToggle);
 uploadForm.addEventListener("submit", handleUpload);
 chatForm.addEventListener("submit", handleAsk);

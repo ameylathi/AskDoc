@@ -4,15 +4,18 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Document Q&amp;A Chatbot</title>
-  <!-- Load our custom stylesheet from FastAPI's /static folder (?v=2 prevents stale cache) -->
-  <link rel="stylesheet" href="/static/style.css?v=2" />
+  <!-- Load our custom stylesheet from FastAPI's /static folder (?v=3 prevents stale cache) -->
+  <link rel="stylesheet" href="/static/style.css?v=3" />
 </head>
 <body>
   <div class="app-container">
-    <!-- Top header with app title and short description -->
+    <!-- Top header with app title, short description, and dark/light theme toggle -->
     <header class="app-header">
-      <h1>Document Q&amp;A Chatbot</h1>
-      <p>Upload a PDF and ask questions. Answers include file name and page citations.</p>
+      <div class="header-text">
+        <h1>Document Q&amp;A Chatbot</h1>
+        <p>Upload a PDF and ask questions. Answers include file name and page citations.</p>
+      </div>
+      <button type="button" id="theme-toggle" class="theme-toggle">🌙 Dark mode</button>
     </header>
 
     <!-- PDF upload section -->
@@ -48,7 +51,7 @@
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
 
-  <!-- Load our frontend JavaScript (?v=2 prevents stale browser cache) -->
-  <script src="/static/script.js?v=2"></script>
+  <!-- Load our frontend JavaScript (?v=3 prevents stale browser cache) -->
+  <script src="/static/script.js?v=3"></script>
 </body>
 </html>
