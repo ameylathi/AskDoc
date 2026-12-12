@@ -50,18 +50,30 @@ def read_root():
     return FileResponse(STATIC_DIR / "index.html")
 
 
+def remove_old_pdfs(keep_path):
+    """Delete older PDFs from data/ so only the active uploaded file remains."""
+    for existing_file in DATA_DIR.glob("*.pdf"):
+        if existing_file != keep_path:
+            existing_file.unlink()
+
+
 @app.post("/upload")
 def upload_pdf(file: UploadFile = File(...)):
-    """Upload a PDF, save it to data/, and index its chunks into Chroma."""
+    """Upload a PDF, save it to data/, and index only its chunks into Chroma."""
     saved_path = save_uploaded_pdf(file)
 
     try:
         chunks = ingest_pdf(str(saved_path))
     except ValueError as error:
-        # Return 400 for user-fixable issues like scanned/empty PDFs or missing API key
+        # Remove the invalid uploaded file if ingestion failed
+        if saved_path.exists():
+            saved_path.unlink()
         raise HTTPException(status_code=400, detail=str(error))
     except Exception as error:
         raise HTTPException(status_code=500, detail=f"Failed to process PDF: {error}")
+
+    # Remove older PDFs only after the new PDF succeeds
+    remove_old_pdfs(saved_path)
 
     return {
         "message": "PDF uploaded and indexed successfully.",

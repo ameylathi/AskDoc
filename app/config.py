@@ -23,7 +23,7 @@ CHUNK_OVERLAP = 200
 EMBEDDING_MODEL_NAME = "BAAI/bge-small-en-v1.5"
 
 # Gemini chat model used to generate answers from retrieved chunks
-LLM_MODEL = "gemini-3.8-flash"
+LLM_MODEL = "gemini-3.5-flash-lite"
 
 # Number of top matching chunks to retrieve for each question
 TOP_K_CHUNKS = 4

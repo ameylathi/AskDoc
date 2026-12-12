@@ -5,6 +5,9 @@ from langchain_google_genai import ChatGoogleGenerativeAI
 from app.config import LLM_MODEL, check_api_key
 from app.retriever import retrieve_relevant_chunks
 
+# Store the Gemini LLM client once in memory so we reuse it across questions
+_llm = None
+
 
 def format_chunks_for_prompt(chunks):
     """Combine retrieved chunks into numbered text blocks without source labels."""
@@ -35,12 +38,23 @@ def build_prompt(question, context):
 
 
 def get_llm():
-    """Create and return the Gemini chat model."""
-    # Make sure GOOGLE_API_KEY is configured before calling Gemini
-    check_api_key()
+    """Create the Gemini chat model once and reuse it across questions."""
+    global _llm
 
-    # Use a low temperature so answers stay factual and close to the document
-    return ChatGoogleGenerativeAI(model=LLM_MODEL, temperature=0.2)
+    if _llm is None:
+        # Make sure GOOGLE_API_KEY is configured before calling Gemini
+        check_api_key()
+
+        # Keep retries low, set a 30s timeout, and minimize thinking for fast answers
+        _llm = ChatGoogleGenerativeAI(
+            model=LLM_MODEL,
+            temperature=0.2,
+            max_retries=1,
+            timeout=30,
+            thinking_level="minimal",
+        )
+
+    return _llm
 
 
 def extract_sources(chunks):

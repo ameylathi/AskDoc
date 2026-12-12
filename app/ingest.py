@@ -72,15 +72,18 @@ def get_embedding_model():
 
 
 def save_chunks_to_chroma(chunks):
-    """Embed text chunks and store them on disk in Chroma."""
+    """Clear any previous PDF vectors and store only the new chunks in Chroma."""
     embeddings = get_embedding_model()
 
-    # Chroma embeds each chunk via Gemini and saves vectors + metadata to CHROMA_DIR
-    Chroma.from_documents(
-        documents=chunks,
-        embedding=embeddings,
+    # Open the existing Chroma store and clear old vectors without deleting the SQLite file
+    vector_store = Chroma(
         persist_directory=CHROMA_DIR,
+        embedding_function=embeddings,
     )
+    vector_store.reset_collection()
+
+    # Embed and store only the new PDF's chunks
+    vector_store.add_documents(chunks)
 
 
 def ingest_pdf(pdf_path):
