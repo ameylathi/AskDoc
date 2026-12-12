@@ -120,8 +120,35 @@ button:disabled {
   font-size: 0.95rem;
 }
 
-.message-text {
+/* Keep plain line breaks in user messages, but let markdown HTML space itself in bot messages */
+.user-message .message-text {
   white-space: pre-wrap;
+}
+
+/* Markdown formatting inside bot message bubbles */
+.bot-message .message-text p {
+  margin-bottom: 8px;
+  color: inherit;
+}
+
+.bot-message .message-text p:last-child {
+  margin-bottom: 0;
+}
+
+.bot-message .message-text ul,
+.bot-message .message-text ol {
+  margin: 6px 0 8px 20px;
+  color: inherit;
+}
+
+.bot-message .message-text li {
+  margin-bottom: 4px;
+  color: inherit;
+}
+
+.bot-message .message-text strong {
+  font-weight: 700;
+  color: inherit;
 }
 
 .user-message {
@@ -143,11 +170,22 @@ button:disabled {
   color: #b91c1c;
 }
 
-/* Citation badges below bot answers */
-.citations {
+/* Sources section below bot answers */
+.sources-section {
   margin-top: 10px;
   padding-top: 8px;
   border-top: 1px solid #e2e8f0;
+}
+
+.sources-title {
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-bottom: 6px;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.citations {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;

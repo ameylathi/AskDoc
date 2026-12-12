@@ -10,7 +10,7 @@ load_dotenv(BASE_DIR / ".env")
 
 # Folder paths for uploaded PDFs and the local Chroma vector database
 DATA_DIR = BASE_DIR / "data"
-CHROMA_DIR = str(BASE_DIR / "chroma_db")
+CHROMA_DIR = str(BASE_DIR / "chroma_db_bge")
 
 # Read the Gemini API key from the environment
 GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
@@ -19,8 +19,8 @@ GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 200
 
-# Gemini model used to turn text chunks into numerical vectors (embeddings)
-EMBEDDING_MODEL = "gemini-embedding-001"
+# Local Hugging Face model used to turn text chunks into numerical vectors (embeddings)
+EMBEDDING_MODEL_NAME = "BAAI/bge-small-en-v1.5"
 
 # Gemini chat model used to generate answers from retrieved chunks
 LLM_MODEL = "gemini-3.8-flash"

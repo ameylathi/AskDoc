@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Document Q&amp;A Chatbot</title>
-  <!-- Load our custom stylesheet from FastAPI's /static folder -->
-  <link rel="stylesheet" href="/static/style.css" />
+  <!-- Load our custom stylesheet from FastAPI's /static folder (?v=2 prevents stale cache) -->
+  <link rel="stylesheet" href="/static/style.css?v=2" />
 </head>
 <body>
   <div class="app-container">
@@ -27,7 +27,7 @@
     <!-- Scrollable chat history area -->
     <main id="chat-box" class="chat-box">
       <div class="message bot-message">
-        <p class="message-text">Upload a PDF above, then ask a question about it below.</p>
+        <div class="message-text">Upload a PDF above, then ask a question about it below.</div>
       </div>
     </main>
 
@@ -44,7 +44,11 @@
     </form>
   </div>
 
-  <!-- Load our frontend JavaScript -->
-  <script src="/static/script.js"></script>
+  <!-- Load marked.js for markdown parsing and DOMPurify for safe HTML rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3/dist/purify.min.js"></script>
+
+  <!-- Load our frontend JavaScript (?v=2 prevents stale browser cache) -->
+  <script src="/static/script.js?v=2"></script>
 </body>
 </html>

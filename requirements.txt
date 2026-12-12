@@ -11,8 +11,12 @@ langchain
 langchain-community
 langchain-text-splitters
 
-# Gemini LLM and embeddings integration for LangChain
+# Gemini LLM integration for LangChain
 langchain-google-genai
+
+# Local Hugging Face embeddings
+langchain-huggingface
+sentence-transformers
 
 # Chroma vector database integration for LangChain
 langchain-chroma

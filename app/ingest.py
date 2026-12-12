@@ -1,18 +1,21 @@
 from pathlib import Path
 import sys
+import time
 from pypdf import PdfReader
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
+from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 
 from app.config import (
     CHROMA_DIR,
     CHUNK_OVERLAP,
     CHUNK_SIZE,
-    EMBEDDING_MODEL,
-    check_api_key,
+    EMBEDDING_MODEL_NAME,
 )
+
+# Store the embedding model once in memory so we do not reload it on every request
+_embedding_model = None
 
 
 def load_pdf(pdf_path):
@@ -58,10 +61,14 @@ def split_pages_into_chunks(pages):
 
 
 def get_embedding_model():
-    """Create and return the Gemini embedding model."""
-    # Verify the API key exists before creating the Gemini client
-    check_api_key()
-    return GoogleGenerativeAIEmbeddings(model=EMBEDDING_MODEL)
+    """Create the local Hugging Face embedding model once and reuse it."""
+    global _embedding_model
+
+    # Load the model only the first time; reuse the same object after that
+    if _embedding_model is None:
+        _embedding_model = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL_NAME)
+
+    return _embedding_model
 
 
 def save_chunks_to_chroma(chunks):
@@ -78,6 +85,8 @@ def save_chunks_to_chroma(chunks):
 
 def ingest_pdf(pdf_path):
     """Run the full PDF ingestion pipeline: load, split, embed, and store."""
+    ingest_start = time.time()
+
     print(f"Loading PDF: {pdf_path}")
     pages = load_pdf(pdf_path)
     print(f"Loaded {len(pages)} page(s) with text.")
@@ -85,9 +94,11 @@ def ingest_pdf(pdf_path):
     chunks = split_pages_into_chunks(pages)
     print(f"Split into {len(chunks)} chunk(s).")
 
-    print("Creating embeddings and saving to Chroma...")
+    print("Creating local embeddings and saving to Chroma...")
     save_chunks_to_chroma(chunks)
+    total_time = time.time() - ingest_start
     print(f"Done! Saved {len(chunks)} chunk(s) to {CHROMA_DIR}")
+    print(f"Ingestion total time: {total_time:.2f}s")
 
     return chunks
 

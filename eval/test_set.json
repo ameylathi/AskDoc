@@ -1,0 +1,41 @@
+{
+  "pdf_file": "Amey Lathi – Resume.pdf",
+  "questions": [
+    {
+      "question": "Which university and degree is Amey pursuing?",
+      "expected_answer": "B.Tech in Mathematics and Computing at IIT (ISM) Dhanbad.",
+      "expected_keywords": ["IIT", "Dhanbad", "Mathematics", "Computing"],
+      "expected_page": 1
+    },
+    {
+      "question": "What position did Amey achieve in Innovate-a-thon?",
+      "expected_answer": "3rd Position in Innovate-a-thon.",
+      "expected_keywords": ["3rd"],
+      "expected_page": 1
+    },
+    {
+      "question": "What is the Predict2Protect (PLUTUS'25) project about?",
+      "expected_answer": "Corporate bankruptcy prediction using ML.",
+      "expected_keywords": ["bankruptcy", "ML"],
+      "expected_page": 1
+    },
+    {
+      "question": "What rank did Amey get in JEE Advanced 2025?",
+      "expected_answer": "AIR 3976 in JEE Advanced 2025.",
+      "expected_keywords": ["3976"],
+      "expected_page": 2
+    },
+    {
+      "question": "What percentile did Amey score in JEE Main 2025?",
+      "expected_answer": "99.33 Percentile in JEE Main 2025.",
+      "expected_keywords": ["99.33"],
+      "expected_page": 2
+    },
+    {
+      "question": "Which olympiad did Amey qualify for after IOQM 2024?",
+      "expected_answer": "RMO 2024 (Regional Mathematical Olympiad).",
+      "expected_keywords": ["RMO"],
+      "expected_page": 2
+    }
+  ]
+}

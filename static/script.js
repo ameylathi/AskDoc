@@ -23,12 +23,12 @@ function addMessage(sender, text) {
   const messageDiv = document.createElement("div");
   messageDiv.className = `message ${sender}-message`;
 
-  const textParagraph = document.createElement("p");
-  textParagraph.className = "message-text";
-  // Use textContent (not innerHTML) so text is displayed safely
-  textParagraph.textContent = text;
+  const textContainer = document.createElement("div");
+  textContainer.className = "message-text";
+  // Keep plain textContent here so user messages never render raw HTML
+  textContainer.textContent = text;
 
-  messageDiv.appendChild(textParagraph);
+  messageDiv.appendChild(textContainer);
   chatBox.appendChild(messageDiv);
 
   // Keep the newest message visible at the bottom
@@ -36,23 +36,42 @@ function addMessage(sender, text) {
   return messageDiv;
 }
 
-// Render citation pills (file name + page number) inside a bot message bubble
-function appendCitations(messageDiv, citations) {
-  if (!citations || citations.length === 0) {
+// Convert a markdown string to safe HTML and display it inside a bot bubble
+function renderMarkdown(element, markdownText) {
+  if (window.marked && window.DOMPurify) {
+    const rawHtml = window.marked.parse(markdownText);
+    element.innerHTML = window.DOMPurify.sanitize(rawHtml);
+  } else {
+    element.textContent = markdownText;
+  }
+}
+
+// Render a "Sources" section (file name + page number) inside a bot message bubble
+function appendSources(messageDiv, sources) {
+  if (!sources || sources.length === 0) {
     return;
   }
 
-  const citationsDiv = document.createElement("div");
-  citationsDiv.className = "citations";
+  const sourcesSection = document.createElement("div");
+  sourcesSection.className = "sources-section";
 
-  for (const source of citations) {
+  const title = document.createElement("p");
+  title.className = "sources-title";
+  title.textContent = "Sources";
+  sourcesSection.appendChild(title);
+
+  const badgesList = document.createElement("div");
+  badgesList.className = "citations";
+
+  for (const source of sources) {
     const badge = document.createElement("span");
     badge.className = "citation-badge";
     badge.textContent = `${source.file_name} · Page ${source.page_number}`;
-    citationsDiv.appendChild(badge);
+    badgesList.appendChild(badge);
   }
 
-  messageDiv.appendChild(citationsDiv);
+  sourcesSection.appendChild(badgesList);
+  messageDiv.appendChild(sourcesSection);
   chatBox.scrollTop = chatBox.scrollHeight;
 }
 
@@ -123,7 +142,7 @@ async function handleAsk(event) {
   addMessage("user", question);
   questionInput.value = "";
   const botMessageDiv = addMessage("bot", "Thinking...");
-  const textParagraph = botMessageDiv.querySelector(".message-text");
+  const textContainer = botMessageDiv.querySelector(".message-text");
 
   sendBtn.disabled = true;
   questionInput.disabled = true;
@@ -137,7 +156,7 @@ async function handleAsk(event) {
 
     if (!response.ok) {
       const errorData = await response.json();
-      textParagraph.textContent = errorData.detail || "Something went wrong.";
+      textContainer.textContent = errorData.detail || "Something went wrong.";
       botMessageDiv.classList.add("error-message");
       return;
     }
@@ -146,7 +165,7 @@ async function handleAsk(event) {
     const reader = response.body.getReader();
     const decoder = new TextDecoder();
     let buffer = "";
-    let isFirstToken = true;
+    let fullAnswer = "";
 
     while (true) {
       const { value, done } = await reader.read();
@@ -166,22 +185,19 @@ async function handleAsk(event) {
         }
 
         if (payload.type === "token") {
-          if (isFirstToken) {
-            textParagraph.textContent = "";
-            isFirstToken = false;
-          }
-          textParagraph.textContent += payload.text;
+          fullAnswer += payload.text;
+          renderMarkdown(textContainer, fullAnswer);
           chatBox.scrollTop = chatBox.scrollHeight;
-        } else if (payload.type === "citations") {
-          appendCitations(botMessageDiv, payload.citations);
+        } else if (payload.type === "sources") {
+          appendSources(botMessageDiv, payload.sources);
         } else if (payload.type === "error") {
-          textParagraph.textContent = payload.detail || "Streaming error.";
+          textContainer.textContent = payload.detail || "Streaming error.";
           botMessageDiv.classList.add("error-message");
         }
       }
     }
   } catch (error) {
-    textParagraph.textContent = "Could not reach the server. Is FastAPI running?";
+    textContainer.textContent = "Could not reach the server. Is FastAPI running?";
     botMessageDiv.classList.add("error-message");
   } finally {
     sendBtn.disabled = false;
